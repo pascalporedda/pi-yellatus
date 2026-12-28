@@ -15,7 +15,7 @@ pi install git:github.com/pascalporedda/pi-yellatus
 
 # or from a local clone
 git clone https://github.com/pascalporedda/pi-yellatus ~/work/pi-yellatus
-cd ~/work/pi-yellatus && npm install
+cd ~/work/pi-yellatus && pnpm install
 pi install ~/work/pi-yellatus
 
 # try it for a single run without installing
@@ -68,16 +68,16 @@ Typical flow: ask pi to "fix the open YellAtUs feedback" → `yellatus_list` →
 ## Development
 
 ```bash
-npm install
-npm run typecheck
-npm test
+pnpm install
+pnpm typecheck
+pnpm test
 ```
 
 Smoke test against a running YellAtUs server (it creates and then deletes one
 feedback item in a throwaway project, using a temporary config dir):
 
 ```bash
-YELLATUS_SMOKE_URL=http://localhost:7300 YELLATUS_SMOKE_KEY=dev-api-key-0123456789 npm test
+YELLATUS_SMOKE_URL=http://localhost:7300 YELLATUS_SMOKE_KEY=dev-api-key-0123456789 pnpm test
 ```
 
 ## License

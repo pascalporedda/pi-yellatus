@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "YellAtUs feedback tools for pi: list and read website feedback (incl. screenshots), reply, and set status.",
   "type": "module",
+  "packageManager": "pnpm@12.31.0",
   "license": "MIT",
   "author": "Pascal Poredda",
   "keywords": [
