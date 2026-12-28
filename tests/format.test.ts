@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import type { Feedback } from "../src/client.js";
 import { formatDetail, formatList, truncate } from "../src/format.js";
 

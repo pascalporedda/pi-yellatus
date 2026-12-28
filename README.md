@@ -67,17 +67,19 @@ Typical flow: ask pi to "fix the open YellAtUs feedback" → `yellatus_list` →
 
 ## Development
 
+Use Vite+ and the Node 26 version pinned in `.node-version`.
+
 ```bash
-pnpm install
-pnpm typecheck
-pnpm test
+vp install
+vp check
+vp test run
 ```
 
 Smoke test against a running YellAtUs server (it creates and then deletes one
 feedback item in a throwaway project, using a temporary config dir):
 
 ```bash
-YELLATUS_SMOKE_URL=http://localhost:7300 YELLATUS_SMOKE_KEY=dev-api-key-0123456789 pnpm test
+YELLATUS_SMOKE_URL=http://localhost:7300 YELLATUS_SMOKE_KEY=dev-api-key-0123456789 vp test run
 ```
 
 ## License

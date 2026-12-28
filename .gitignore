@@ -9,6 +9,7 @@ build/
 *.tsbuildinfo
 
 # Test coverage
+.vitest/
 coverage/
 
 # Environment

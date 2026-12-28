@@ -2,14 +2,14 @@
  * Integration smoke test against a running YellAtUs server. Skipped unless
  * YELLATUS_SMOKE_URL and YELLATUS_SMOKE_KEY are set, e.g.
  *
- *   YELLATUS_SMOKE_URL=http://localhost:7300 YELLATUS_SMOKE_KEY=dev-api-key-0123456789 npm test
+ *   YELLATUS_SMOKE_URL=http://localhost:7300 YELLATUS_SMOKE_KEY=dev-api-key-0123456789 vp test run
  *
  * Uses a temporary PI_CODING_AGENT_DIR so the real config is never touched.
  */
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import extension from "../src/index.js";
 
 const URL = process.env.YELLATUS_SMOKE_URL;
