@@ -1,9 +1,9 @@
-import { execFile } from "node:child_process";
-import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
-import { homedir } from "node:os";
-import { dirname, join } from "node:path";
-import { promisify } from "node:util";
-import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { execFile } from 'node:child_process';
+import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { promisify } from 'node:util';
+import type { ExtensionContext } from '@earendil-works/pi-coding-agent';
 
 export interface YellatusConfigFile {
 	url?: string;
@@ -20,21 +20,25 @@ export interface ResolvedConfig {
 	authorName: string;
 }
 
-export const DEFAULT_AUTHOR = "pi";
+export const DEFAULT_AUTHOR = 'pi';
 
 /** `<agent dir>/yellatus.json`, honouring PI_CODING_AGENT_DIR like pi itself. */
 export function configPath(env: NodeJS.ProcessEnv = process.env): string {
 	const dir = env.PI_CODING_AGENT_DIR;
-	if (dir) return join(dir === "~" || dir.startsWith("~/") ? homedir() + dir.slice(1) : dir, "yellatus.json");
-	return join(homedir(), ".pi", "agent", "yellatus.json");
+	if (dir)
+		return join(
+			dir === '~' || dir.startsWith('~/') ? homedir() + dir.slice(1) : dir,
+			'yellatus.json',
+		);
+	return join(homedir(), '.pi', 'agent', 'yellatus.json');
 }
 
 export async function readConfigFile(path: string): Promise<YellatusConfigFile> {
 	let raw: string;
 	try {
-		raw = await readFile(path, "utf8");
+		raw = await readFile(path, 'utf8');
 	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code === "ENOENT") return {};
+		if ((error as NodeJS.ErrnoException).code === 'ENOENT') return {};
 		throw error;
 	}
 	try {
@@ -53,7 +57,7 @@ export async function writeConfigFile(path: string, config: YellatusConfigFile):
 /** Git root of `cwd`, or `cwd` itself outside a repository. */
 export async function folderKey(cwd: string): Promise<string> {
 	try {
-		const { stdout } = await promisify(execFile)("git", ["rev-parse", "--show-toplevel"], { cwd });
+		const { stdout } = await promisify(execFile)('git', ['rev-parse', '--show-toplevel'], { cwd });
 		return stdout.trim() || cwd;
 	} catch {
 		return cwd;
@@ -68,7 +72,7 @@ export function resolveConfig(
 ): ResolvedConfig {
 	const url = env.YELLATUS_URL || file.url;
 	return {
-		url: url ? url.replace(/\/+$/, "") : undefined,
+		url: url ? url.replace(/\/+$/, '') : undefined,
 		apiKey: env.YELLATUS_API_KEY || file.apiKey,
 		project: projectOverride || file.folders?.[folder]?.project,
 		authorName: file.authorName || DEFAULT_AUTHOR,
@@ -91,12 +95,20 @@ export function mergeConfig(
 export function setupHelp(path: string, folder: string): string {
 	return [
 		`YellAtUs is not configured. Create ${path} (chmod 600):`,
-		JSON.stringify({ url: "https://feedback.example.com", apiKey: "<API_KEY>", folders: { [folder]: { project: "<project>" } } }, null, 2),
-		"or set YELLATUS_URL / YELLATUS_API_KEY and pass `project` to the tool.",
-	].join("\n");
+		JSON.stringify(
+			{
+				url: 'https://feedback.example.com',
+				apiKey: '<API_KEY>',
+				folders: { [folder]: { project: '<project>' } },
+			},
+			null,
+			2,
+		),
+		'or set YELLATUS_URL / YELLATUS_API_KEY and pass `project` to the tool.',
+	].join('\n');
 }
 
-export type Resolved = Required<Pick<ResolvedConfig, "url" | "apiKey">> & ResolvedConfig;
+export type Resolved = Required<Pick<ResolvedConfig, 'url' | 'apiKey'>> & ResolvedConfig;
 
 /**
  * Resolves url/apiKey (and project when `needProject`). Missing values are
@@ -104,7 +116,7 @@ export type Resolved = Required<Pick<ResolvedConfig, "url" | "apiKey">> & Resolv
  * throws with setup instructions.
  */
 export async function ensureConfig(
-	ctx: Pick<ExtensionContext, "cwd" | "hasUI" | "ui">,
+	ctx: Pick<ExtensionContext, 'cwd' | 'hasUI' | 'ui'>,
 	opts: { needProject: boolean; projectOverride?: string; env?: NodeJS.ProcessEnv },
 ): Promise<Resolved> {
 	const env = opts.env ?? process.env;
@@ -123,12 +135,14 @@ export async function ensureConfig(
 		return value;
 	};
 	const update: { url?: string; apiKey?: string; project?: string } = {};
-	if (!resolved.url) update.url = (await ask("YellAtUs URL", "https://feedback.example.com")).replace(/\/+$/, "");
-	if (!resolved.apiKey) update.apiKey = await ask("YellAtUs API key", "admin API key");
-	if (opts.needProject && !resolved.project) update.project = await ask(`YellAtUs project for ${folder}`, "project id");
+	if (!resolved.url)
+		update.url = (await ask('YellAtUs URL', 'https://feedback.example.com')).replace(/\/+$/, '');
+	if (!resolved.apiKey) update.apiKey = await ask('YellAtUs API key', 'admin API key');
+	if (opts.needProject && !resolved.project)
+		update.project = await ask(`YellAtUs project for ${folder}`, 'project id');
 
 	// Re-read so a concurrent edit to the file is not lost.
 	await writeConfigFile(path, mergeConfig(await readConfigFile(path), folder, update));
-	ctx.ui.notify(`Saved YellAtUs config to ${path}`, "info");
+	ctx.ui.notify(`Saved YellAtUs config to ${path}`, 'info');
 	return { ...resolved, ...update } as Resolved;
 }

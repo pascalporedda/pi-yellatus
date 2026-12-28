@@ -29,12 +29,12 @@ when `PI_CODING_AGENT_DIR` is set.
 
 ```json
 {
-  "url": "https://feedback.example.com",
-  "apiKey": "<admin API key>",
-  "authorName": "pi",
-  "folders": {
-    "/Users/me/work/my-site": { "project": "my-site" }
-  }
+	"url": "https://feedback.example.com",
+	"apiKey": "<admin API key>",
+	"authorName": "pi",
+	"folders": {
+		"/Users/me/work/my-site": { "project": "my-site" }
+	}
 }
 ```
 
@@ -54,13 +54,13 @@ into your repository.
 
 ## Tools
 
-| Tool | What it does |
-|---|---|
-| `yellatus_list` | Lists feedback for the project (default: `open` + `in_progress`, newest first, limit 20). Filters: `status` (`open`, `in_progress`, `resolved`, `wont_fix`, `all`), `type`, `search`, `limit`, `project` (one-off override, not saved). |
-| `yellatus_get` | Shows the full detail of one item: message, page URL, viewport, user agent, diagnostics, annotations, replies, and attachments. The screenshot and image attachments come back inline as images. All files are saved under `$TMPDIR/yellatus/<id>/`. |
-| `yellatus_set_status` | Sets the status: `open`, `in_progress`, `resolved`, or `wont_fix`. |
-| `yellatus_reply` | Posts an admin reply, which the reporter sees in the widget. |
-| `yellatus_delete` | Deletes a feedback item or a reply. You have to confirm it in the UI, so it is refused in non-interactive mode. |
+| Tool                  | What it does                                                                                                                                                                                                                                         |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `yellatus_list`       | Lists feedback for the project (default: `open` + `in_progress`, newest first, limit 20). Filters: `status` (`open`, `in_progress`, `resolved`, `wont_fix`, `all`), `type`, `search`, `limit`, `project` (one-off override, not saved).              |
+| `yellatus_get`        | Shows the full detail of one item: message, page URL, viewport, user agent, diagnostics, annotations, replies, and attachments. The screenshot and image attachments come back inline as images. All files are saved under `$TMPDIR/yellatus/<id>/`. |
+| `yellatus_set_status` | Sets the status: `open`, `in_progress`, `resolved`, or `wont_fix`.                                                                                                                                                                                   |
+| `yellatus_reply`      | Posts an admin reply, which the reporter sees in the widget.                                                                                                                                                                                         |
+| `yellatus_delete`     | Deletes a feedback item or a reply. You have to confirm it in the UI, so it is refused in non-interactive mode.                                                                                                                                      |
 
 Typical flow: ask pi to "fix the open YellAtUs feedback" → `yellatus_list` →
 `yellatus_get` → code changes → `yellatus_reply` → `yellatus_set_status resolved`.

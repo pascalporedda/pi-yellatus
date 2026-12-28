@@ -1,5 +1,5 @@
-export type FeedbackStatus = "open" | "in_progress" | "resolved" | "wont_fix";
-export type FeedbackType = "question" | "change" | "bug" | "other";
+export type FeedbackStatus = 'open' | 'in_progress' | 'resolved' | 'wont_fix';
+export type FeedbackType = 'question' | 'change' | 'bug' | 'other';
 
 export interface Annotation {
 	id: string;
@@ -82,12 +82,15 @@ export class YellatusClient {
 	/** Absolute URL for a server path or an already-absolute URL. */
 	resolve(url: string): string {
 		if (/^https?:\/\//i.test(url)) return url;
-		return `${this.baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
+		return `${this.baseUrl}${url.startsWith('/') ? '' : '/'}${url}`;
 	}
 
 	private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
-		const headers: Record<string, string> = { Authorization: `Bearer ${this.apiKey}`, Accept: "application/json" };
-		if (body !== undefined) headers["Content-Type"] = "application/json";
+		const headers: Record<string, string> = {
+			Authorization: `Bearer ${this.apiKey}`,
+			Accept: 'application/json',
+		};
+		if (body !== undefined) headers['Content-Type'] = 'application/json';
 		const response = await fetch(this.resolve(path), {
 			method,
 			headers,
@@ -96,7 +99,9 @@ export class YellatusClient {
 		});
 		const text = await response.text();
 		if (!response.ok) {
-			throw new Error(`YellAtUs ${method} ${path} failed: HTTP ${response.status} ${response.statusText}\n${text}`);
+			throw new Error(
+				`YellAtUs ${method} ${path} failed: HTTP ${response.status} ${response.statusText}\n${text}`,
+			);
 		}
 		return (text ? JSON.parse(text) : undefined) as T;
 	}
@@ -104,43 +109,46 @@ export class YellatusClient {
 	list(query: ListQuery): Promise<FeedbackPage> {
 		const params = new URLSearchParams();
 		for (const [key, value] of Object.entries(query)) {
-			if (value !== undefined && value !== "") params.set(key, String(value));
+			if (value !== undefined && value !== '') params.set(key, String(value));
 		}
-		return this.request("GET", `/api/feedback?${params}`);
+		return this.request('GET', `/api/feedback?${params}`);
 	}
 
 	get(id: string): Promise<Feedback> {
-		return this.request("GET", `/api/feedback/${encodeURIComponent(id)}`);
+		return this.request('GET', `/api/feedback/${encodeURIComponent(id)}`);
 	}
 
 	setStatus(id: string, status: FeedbackStatus): Promise<Feedback> {
-		return this.request("PATCH", `/api/feedback/${encodeURIComponent(id)}`, { status });
+		return this.request('PATCH', `/api/feedback/${encodeURIComponent(id)}`, { status });
 	}
 
 	reply(id: string, message: string, authorName: string): Promise<Reply> {
-		return this.request("POST", `/api/feedback/${encodeURIComponent(id)}/replies`, {
+		return this.request('POST', `/api/feedback/${encodeURIComponent(id)}/replies`, {
 			client_id: crypto.randomUUID(),
 			message,
 			author_name: authorName,
-			author_email: "",
+			author_email: '',
 		});
 	}
 
 	deleteFeedback(id: string): Promise<unknown> {
-		return this.request("DELETE", `/api/feedback/${encodeURIComponent(id)}`);
+		return this.request('DELETE', `/api/feedback/${encodeURIComponent(id)}`);
 	}
 
 	deleteReply(id: string): Promise<unknown> {
-		return this.request("DELETE", `/api/replies/${encodeURIComponent(id)}`);
+		return this.request('DELETE', `/api/replies/${encodeURIComponent(id)}`);
 	}
 
 	/** Downloads a screenshot/attachment. Files are public, so no auth header is sent. */
 	async download(url: string): Promise<{ bytes: Uint8Array; mime: string }> {
 		const response = await fetch(this.resolve(url), { signal: this.signal });
 		if (!response.ok) {
-			throw new Error(`YellAtUs GET ${url} failed: HTTP ${response.status} ${response.statusText}\n${await response.text()}`);
+			throw new Error(
+				`YellAtUs GET ${url} failed: HTTP ${response.status} ${response.statusText}\n${await response.text()}`,
+			);
 		}
-		const mime = response.headers.get("content-type")?.split(";")[0]?.trim() ?? "application/octet-stream";
+		const mime =
+			response.headers.get('content-type')?.split(';')[0]?.trim() ?? 'application/octet-stream';
 		return { bytes: new Uint8Array(await response.arrayBuffer()), mime };
 	}
 }
