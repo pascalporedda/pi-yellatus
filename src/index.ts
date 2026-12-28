@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
-import { StringEnum, type ImageContent, type TextContent } from '@earendil-works/pi-ai';
+import type { ImageContent, TextContent } from '@earendil-works/pi-ai';
 import {
 	type ExtensionAPI,
 	type ExtensionContext,
@@ -106,12 +106,14 @@ export default function (pi: ExtensionAPI) {
 				}),
 			),
 			status: Type.Optional(
-				StringEnum([...STATUSES, 'all'] as const, {
+				Type.Enum([...STATUSES, 'all'], {
+					type: 'string',
 					description: 'Status filter. Default: open + in_progress.',
 				}),
 			),
 			type: Type.Optional(
-				StringEnum(['question', 'change', 'bug', 'other'] as const, {
+				Type.Enum(['question', 'change', 'bug', 'other'], {
+					type: 'string',
 					description: 'Feedback type filter.',
 				}),
 			),
@@ -176,7 +178,7 @@ export default function (pi: ExtensionAPI) {
 			'Set in_progress when starting work and resolved once the fix is done.',
 		parameters: Type.Object({
 			id: Type.String({ description: 'Feedback id.' }),
-			status: StringEnum(STATUSES, { description: 'New status.' }),
+			status: Type.Enum(STATUSES, { type: 'string', description: 'New status.' }),
 		}),
 		async execute(_id, params, signal, _onUpdate, ctx) {
 			const { client } = await connect(ctx, signal, false);
@@ -212,7 +214,7 @@ export default function (pi: ExtensionAPI) {
 			'Permanently delete a YellAtUs feedback item (with its replies and files) or a single reply. Requires interactive confirmation by the user; ' +
 			'prefer yellatus_set_status (resolved/wont_fix) unless the user asked to delete.',
 		parameters: Type.Object({
-			kind: StringEnum(['feedback', 'reply'] as const, { description: 'What to delete.' }),
+			kind: Type.Enum(['feedback', 'reply'], { type: 'string', description: 'What to delete.' }),
 			id: Type.String({ description: 'Feedback id or reply id.' }),
 		}),
 		async execute(_id, params, signal, _onUpdate, ctx) {

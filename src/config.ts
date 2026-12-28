@@ -85,10 +85,10 @@ export function mergeConfig(
 	folder: string,
 	update: { url?: string; apiKey?: string; project?: string },
 ): YellatusConfigFile {
-	const next: YellatusConfigFile = { ...file, folders: { ...file.folders } };
+	const next = { ...file, folders: { ...file.folders } };
 	if (update.url) next.url = update.url;
 	if (update.apiKey) next.apiKey = update.apiKey;
-	if (update.project) next.folders![folder] = { ...next.folders![folder], project: update.project };
+	if (update.project) next.folders[folder] = { ...next.folders[folder], project: update.project };
 	return next;
 }
 

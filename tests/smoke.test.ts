@@ -6,6 +6,7 @@
  *
  * Uses a temporary PI_CODING_AGENT_DIR so the real config is never touched.
  */
+import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -34,8 +35,11 @@ describe.skipIf(!URL || !KEY)('smoke: tools against a live YellAtUs', () => {
 	const answers: string[] = [];
 	const ui = { input: async () => answers.shift(), confirm: async () => true, notify: () => {} };
 	const ctx = () => ({ cwd: dir, hasUI: true, ui });
-	const run = (name: string, params: object, context: object = ctx()) =>
-		tools.get(name)!.execute('call', params, undefined, undefined, context);
+	const run = (name: string, params: object, context: object = ctx()) => {
+		const tool = tools.get(name);
+		assert(tool);
+		return tool.execute('call', params, undefined, undefined, context);
+	};
 	const textOf = (result: Awaited<ReturnType<typeof run>>) =>
 		result.content.map((c) => c.text ?? `[${c.type} ${c.mimeType}]`).join('\n');
 
@@ -93,7 +97,8 @@ describe.skipIf(!URL || !KEY)('smoke: tools against a live YellAtUs', () => {
 	});
 
 	it('prompts for config, saves it, and lists open feedback', async () => {
-		answers.push(URL!, KEY!, project);
+		assert(URL && KEY);
+		answers.push(URL, KEY, project);
 		const out = textOf(await run('yellatus_list', {}));
 		expect(out).toContain(feedbackId);
 		expect(out).toContain('selectors: #buy-button');
@@ -120,7 +125,8 @@ describe.skipIf(!URL || !KEY)('smoke: tools against a live YellAtUs', () => {
 			await run('yellatus_reply', { id: feedbackId, message: 'Fixed, thanks!' }),
 		);
 		expect(replied).toContain('(admin)');
-		const replyId = /Posted reply (\S+)/.exec(replied)![1];
+		const replyId = /Posted reply (\S+)/.exec(replied)?.[1];
+		assert(replyId);
 
 		const listed = textOf(await run('yellatus_list', { status: 'in_progress' }));
 		expect(listed).toContain('replies: 1');
