@@ -1,0 +1,5 @@
+allowBuilds:
+  '@google/genai': false
+  protobufjs: false
+overrides:
+  vite@*: npm:@voidzero-dev/vite-plus-core@8.4.5000
